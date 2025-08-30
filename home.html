@@ -1,0 +1,173 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Pinterest Style Todo</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 0;
+    }
+
+    h1 {
+      text-align: center;
+      padding: 20px;
+      font-size: 2rem;
+      color: #333;
+    }
+
+    form {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px;
+      background: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    form input[type="text"] {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+    }
+
+    form input[type="file"] {
+      border: none;
+    }
+
+    form button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #e60023;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    form button:hover {
+      background: #b0001b;
+    }
+
+    /* Masonry style grid */
+    .grid {
+      column-count: 4;
+      column-gap: 20px;
+      padding: 20px;
+    }
+
+    .card {
+      display: inline-block;
+      margin-bottom: 20px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      overflow: hidden;
+      transition: transform 0.2s;
+      break-inside: avoid;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card img {
+      width: 100%;
+      display: block;
+    }
+
+    .card-content {
+      padding: 12px;
+    }
+
+    .card-content strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 1rem;
+      color: #333;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .delete-btn {
+      font-size: 0.9rem;
+      color: #e60023;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .delete-btn:hover {
+      text-decoration: underline;
+    }
+
+    .like-btn {
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: #999;
+      transition: 0.2s;
+    }
+
+    .like-btn.liked {
+      color: #e60023;
+      transform: scale(1.2);
+    }
+
+    /* Responsiveness */
+    @media (max-width: 1200px) {
+      .grid { column-count: 3; }
+    }
+    @media (max-width: 900px) {
+      .grid { column-count: 2; }
+    }
+    @media (max-width: 600px) {
+      .grid { column-count: 1; }
+    }
+  </style>
+</head>
+<body>
+  <h1>📝 Pinterest Style Todo</h1>
+
+  <form method="POST" action="{% url 'add_todo' %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="text" name="todo" placeholder="Yangi todo..." required>
+    <input type="file" name="image" accept="image/*" required>
+    <button type="submit">➕ Qo‘shish</button>
+  </form>
+
+  <div class="grid">
+    {% for t in todo %}
+      <div class="card">
+        {% if t.image %}
+          <img src="{{ t.image.url }}" alt="{{ t.todo }}">
+        {% endif %}
+        <div class="card-content">
+          <strong>{{ t.todo }}</strong>
+          <div class="actions">
+            <form method="POST" action="{% url 'like_post' t.id %}">
+              {% csrf_token %}
+              <button type="submit" class="like-btn {% if user in t.likes.all %}liked{% endif %}">❤️</button>
+              <span>{{ t.likes.count }}</span>
+            </form>
+            <a href="{% url 'delete_todo' t.id %}" class="delete-btn" onclick="return confirm('O‘chirsam bo‘ladimi?')">❌ O‘chirish</a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</body>
+</html>
