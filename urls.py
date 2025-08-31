@@ -9,5 +9,7 @@ urlpatterns = [
     path("register/", views.register, name="register"),
     path("add/", views.add_todo, name="add_todo"),
     path("delete/<int:todo_id>/", views.delete_todo, name="delete_todo"),
-    path("like/<int:todo_id>/",views.like_post,name="like_post")
+    path("like/<int:todo_id>/",views.like_post,name="like_post"),
+    path("comment/<int:todo_id>/",views.coment_add,name="coment_add"),
+
 ]
